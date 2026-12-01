@@ -1,0 +1,1 @@
+{"description":"Deterministic rubric-scored writer for make.fun 'The Useless Invention Pitch Tank': scores 12 hand-written invention pitches against the judge brief and writes the winner to $MAKEFUN_OUTPUT_DIR/entry.txt.","license":"MIT","main":"main.ts","name":"useless-invention-pitch","private":true,"type":"module","version":"1.0.0"}
