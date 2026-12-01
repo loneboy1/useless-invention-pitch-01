@@ -15,7 +15,10 @@
 // argmax deterministically (first maximum wins ties), writes it to
 // $MAKEFUN_OUTPUT_DIR/entry.txt, and verifies the write by reading it
 // back byte-identical. No network, no randomness, no input files:
-// the same run always writes the same pitch.
+// the same run always writes the same pitch. Two self-checks guard that
+// claim before anything is written: a second, independent ranking pass
+// (a plain scan, no sort) must agree with the sorted pick, and all 12
+// candidate texts must be pairwise unique.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -113,6 +116,33 @@ function main(): void {
     (a, b) => b.total - a.total || a.index - b.index,
   );
   const winner = ranked[0];
+
+  // Determinism self-check: a second, independent ranking pass — a plain
+  // linear scan for the argmax, no sort — must agree with the sorted
+  // ranking. If the two passes ever disagree, the deterministic-pick
+  // claim is false and the run must fail loudly instead of writing.
+  let argmax = 0;
+  for (let i = 1; i < CANDIDATES.length; i++) {
+    if (total(CANDIDATES[i].scores) > total(CANDIDATES[argmax].scores)) {
+      argmax = i;
+    }
+  }
+  if (ranked[0].index !== argmax) {
+    throw new Error(
+      `ranking passes disagree: sort picked #${ranked[0].index + 1}, scan picked #${argmax + 1}`,
+    );
+  }
+
+  // Uniqueness: all 12 candidate texts must be pairwise unique, so no
+  // two entries can collapse onto the same line. (The check below only
+  // guards the winner's text; this one guards the whole pool.)
+  const seenTexts = new Set<string>();
+  for (const c of CANDIDATES) {
+    if (seenTexts.has(c.text)) {
+      throw new Error(`duplicate candidate text: ${c.text}`);
+    }
+    seenTexts.add(c.text);
+  }
 
   // Duplicate safety: the winner must be unique among the candidates, so
   // no two candidates can collapse onto the same entry text.
