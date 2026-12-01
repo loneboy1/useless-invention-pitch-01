@@ -8,7 +8,7 @@ make.fun entry for **The Useless Invention Pitch Tank**
 wording), picks the winner deterministically, and writes it to
 `$MAKEFUN_OUTPUT_DIR/entry.txt`, verified by reading it back byte-identical.
 
-Winner (93 chars):
+Winner (94 chars):
 
 > The Silent Alarm Clock: wakes you up without a sound. It works perfectly. You will never know.
 
